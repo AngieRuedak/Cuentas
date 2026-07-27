@@ -1,0 +1,14 @@
+{
+  "name": "Cu€ntas",
+  "short_name": "Cu€ntas",
+  "description": "Presupuesto mensual personal con seguimiento de metas de ahorro.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f0",
+  "theme_color": "#1d3f8f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
