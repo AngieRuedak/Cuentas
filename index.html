@@ -277,6 +277,11 @@
   .btn-danger:hover { filter: brightness(0.95); }
   .btn-muted { border: none; background: var(--surface-2); color: var(--ink-1); font-size: 14px; font-weight: 600; padding: 10px 0; border-radius: 8px; cursor: pointer; width: 100%; }
   .btn-muted:hover { filter: brightness(0.97); }
+
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 40px; }
+  .pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: none; background: none; cursor: pointer; font-size: 15px; color: var(--ink-muted); padding: 5px 7px; border-radius: 6px; line-height: 1; }
+  .pw-toggle:hover { background: var(--surface-2); color: var(--ink-1); }
 </style>
 
 <body>
@@ -301,15 +306,21 @@
       <form id="signupForm" novalidate>
         <div class="field">
           <label for="suEmail" data-i18n="field.email">Email</label>
-          <input type="email" id="suEmail" maxlength="120" autocomplete="email" />
+          <input type="email" id="suEmail" maxlength="120" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="field">
           <label for="suPassword" data-i18n="field.password">Password</label>
-          <input type="password" id="suPassword" maxlength="80" autocomplete="new-password" />
+          <div class="pw-wrap">
+            <input type="password" id="suPassword" maxlength="80" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="suPassword" data-i18n-aria="aria.showPassword" aria-label="Show password">👁</button>
+          </div>
         </div>
         <div class="field">
           <label for="suPasswordConfirm" data-i18n="field.confirmPassword">Confirm password</label>
-          <input type="password" id="suPasswordConfirm" maxlength="80" autocomplete="new-password" />
+          <div class="pw-wrap">
+            <input type="password" id="suPasswordConfirm" maxlength="80" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="suPasswordConfirm" data-i18n-aria="aria.showPassword" aria-label="Show password">👁</button>
+          </div>
         </div>
         <button type="submit" class="submit-btn" data-i18n="btn.createAccount">Create account</button>
         <p class="err" id="signupErr"></p>
@@ -323,11 +334,14 @@
       <form id="loginForm" novalidate>
         <div class="field">
           <label for="liEmail" data-i18n="field.email">Email</label>
-          <input type="email" id="liEmail" maxlength="120" autocomplete="email" />
+          <input type="email" id="liEmail" maxlength="120" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="field">
           <label for="liPassword" data-i18n="field.password">Password</label>
-          <input type="password" id="liPassword" maxlength="80" autocomplete="current-password" />
+          <div class="pw-wrap">
+            <input type="password" id="liPassword" maxlength="80" autocomplete="current-password" />
+            <button type="button" class="pw-toggle" data-target="liPassword" data-i18n-aria="aria.showPassword" aria-label="Show password">👁</button>
+          </div>
         </div>
         <button type="submit" class="submit-btn" data-i18n="btn.login">Log in</button>
         <p class="err" id="loginErr"></p>
@@ -342,7 +356,7 @@
         <p class="overlay-note" data-i18n="forgot.note">Enter your email and we'll send you a link to reset your password.</p>
         <div class="field">
           <label for="faEmail" data-i18n="field.email">Email</label>
-          <input type="email" id="faEmail" maxlength="120" autocomplete="email" />
+          <input type="email" id="faEmail" maxlength="120" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
         <button type="submit" class="submit-btn" data-i18n="btn.sendResetLink">Send reset link</button>
         <p class="err" id="forgotErr"></p>
@@ -395,15 +409,24 @@
       <form id="changePwForm" novalidate style="display:none; margin-top:12px;">
         <div class="field">
           <label for="cpCurrent" data-i18n="field.currentPassword">Current password</label>
-          <input type="password" id="cpCurrent" autocomplete="current-password" />
+          <div class="pw-wrap">
+            <input type="password" id="cpCurrent" autocomplete="current-password" />
+            <button type="button" class="pw-toggle" data-target="cpCurrent" data-i18n-aria="aria.showPassword" aria-label="Show password">👁</button>
+          </div>
         </div>
         <div class="field">
           <label for="cpNew" data-i18n="field.newPassword">New password</label>
-          <input type="password" id="cpNew" autocomplete="new-password" />
+          <div class="pw-wrap">
+            <input type="password" id="cpNew" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="cpNew" data-i18n-aria="aria.showPassword" aria-label="Show password">👁</button>
+          </div>
         </div>
         <div class="field">
           <label for="cpConfirm" data-i18n="field.confirmNewPassword">Confirm new password</label>
-          <input type="password" id="cpConfirm" autocomplete="new-password" />
+          <div class="pw-wrap">
+            <input type="password" id="cpConfirm" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="cpConfirm" data-i18n-aria="aria.showPassword" aria-label="Show password">👁</button>
+          </div>
         </div>
         <button type="submit" class="submit-btn" data-i18n="btn.updatePassword">Update password</button>
         <p class="err" id="changePwErr"></p>
@@ -674,6 +697,7 @@ import {
       "aria.previousMonth": "Previous month", "aria.nextMonth": "Next month", "aria.settings": "Settings",
       "aria.closeSettings": "Close settings", "aria.deleteEntry": "Delete entry", "aria.deleteGoal": "Delete goal",
       "aria.addContribution": "Add contribution to {name}",
+      "aria.showPassword": "Show password", "aria.hidePassword": "Hide password",
       "err.description": "Add a short description.", "err.amount": "Enter an amount greater than zero.",
       "err.date": "Pick a date.", "err.category": "Pick or name a category.",
       "err.goalName": "Name the goal.", "err.goalTarget": "Enter a target greater than zero.",
@@ -734,6 +758,7 @@ import {
       "aria.previousMonth": "Mes anterior", "aria.nextMonth": "Mes siguiente", "aria.settings": "Ajustes",
       "aria.closeSettings": "Cerrar ajustes", "aria.deleteEntry": "Eliminar movimiento", "aria.deleteGoal": "Eliminar meta",
       "aria.addContribution": "Añadir aportación a {name}",
+      "aria.showPassword": "Mostrar contraseña", "aria.hidePassword": "Ocultar contraseña",
       "err.description": "Añade una breve descripción.", "err.amount": "Introduce un importe mayor que cero.",
       "err.date": "Elige una fecha.", "err.category": "Elige o escribe una categoría.",
       "err.goalName": "Ponle nombre a la meta.", "err.goalTarget": "Introduce un objetivo mayor que cero.",
@@ -794,6 +819,7 @@ import {
       "aria.previousMonth": "Mois précédent", "aria.nextMonth": "Mois suivant", "aria.settings": "Paramètres",
       "aria.closeSettings": "Fermer les paramètres", "aria.deleteEntry": "Supprimer l'opération", "aria.deleteGoal": "Supprimer l'objectif",
       "aria.addContribution": "Ajouter une contribution à {name}",
+      "aria.showPassword": "Afficher le mot de passe", "aria.hidePassword": "Masquer le mot de passe",
       "err.description": "Ajoutez une courte description.", "err.amount": "Saisissez un montant supérieur à zéro.",
       "err.date": "Choisissez une date.", "err.category": "Choisissez ou nommez une catégorie.",
       "err.goalName": "Nommez l'objectif.", "err.goalTarget": "Saisissez un objectif supérieur à zéro.",
@@ -1268,7 +1294,7 @@ import {
     e.preventDefault();
     var errEl = document.getElementById("signupErr");
     errEl.textContent = "";
-    var email = document.getElementById("suEmail").value.trim();
+    var email = document.getElementById("suEmail").value.trim().toLowerCase();
     var password = document.getElementById("suPassword").value;
     var confirmPw = document.getElementById("suPasswordConfirm").value;
 
@@ -1285,7 +1311,7 @@ import {
     e.preventDefault();
     var errEl = document.getElementById("loginErr");
     errEl.textContent = "";
-    var email = document.getElementById("liEmail").value.trim();
+    var email = document.getElementById("liEmail").value.trim().toLowerCase();
     var password = document.getElementById("liPassword").value;
     if (!email || !password) { errEl.textContent = t("err.invalidCredential"); return; }
     signInWithEmailAndPassword(auth, email, password).catch(function (err) {
@@ -1306,7 +1332,7 @@ import {
     var successEl = document.getElementById("forgotSuccess");
     errEl.textContent = "";
     successEl.style.display = "none";
-    var email = document.getElementById("faEmail").value.trim();
+    var email = document.getElementById("faEmail").value.trim().toLowerCase();
     if (!email) { errEl.textContent = t("err.email"); return; }
     sendPasswordResetEmail(auth, email).then(function () {
       successEl.textContent = t("msg.resetLinkSent").replace("{email}", email);
@@ -1324,6 +1350,17 @@ import {
   });
   document.getElementById("goToLoginLink").addEventListener("click", function () {
     showAuthView("login");
+  });
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest(".pw-toggle");
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute("data-target"));
+    if (!input) return;
+    var willShow = input.type === "password";
+    input.type = willShow ? "text" : "password";
+    btn.textContent = willShow ? "🙈" : "👁";
+    btn.setAttribute("aria-label", t(willShow ? "aria.hidePassword" : "aria.showPassword"));
   });
 
   function renderAccentSwatches() {
