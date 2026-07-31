@@ -238,6 +238,12 @@
   .goal-contribute button { border: none; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; padding: 0 13px; border-radius: 7px; cursor: pointer; }
   .goal-contribute button:hover { filter: brightness(1.08); }
 
+  .recurring-row { display: grid; grid-template-columns: auto 1fr auto auto auto auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline-2); }
+  .recurring-row:last-child { border-bottom: none; }
+  .recurring-desc { font-size: 13.5px; color: var(--ink-1); }
+  .recurring-day { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  @media (max-width: 560px) { .recurring-row { grid-template-columns: auto 1fr auto; row-gap: 6px; } .recurring-day { grid-column: 2 / 4; } }
+
   .brand-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin: 0 auto 18px; box-shadow: var(--shadow); }
   .brand-logo-sm { width: 44px; height: 44px; border-radius: 11px; flex: none; box-shadow: var(--shadow); }
 
@@ -403,6 +409,21 @@
     </section>
 
     <section class="settings-section">
+      <h3 data-i18n="settings.currency">Currency</h3>
+      <div class="field" style="margin-bottom:0;">
+        <select id="currencySelect">
+          <option value="EUR">EUR — €</option>
+          <option value="USD">USD — $</option>
+          <option value="GBP">GBP — £</option>
+          <option value="COP">COP — $</option>
+          <option value="MXN">MXN — $</option>
+          <option value="ARS">ARS — $</option>
+          <option value="BRL">BRL — R$</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="settings-section">
       <h3 data-i18n="settings.account">Account</h3>
       <p class="settings-username"><span data-i18n="settings.signedInAs">Signed in as</span> <strong id="settingsUsername"></strong></p>
       <button type="button" class="btn-secondary" id="togglePwFormBtn" data-i18n="btn.changePassword">Change password</button>
@@ -503,12 +524,16 @@
               <input type="text" id="catNew" data-i18n-placeholder="placeholder.newCategory" placeholder="New category name" style="margin-top:7px; display:none;" maxlength="30" />
             </div>
             <div class="field">
-              <label for="amountInput" data-i18n="field.amount">Amount (€)</label>
+              <label for="amountInput" id="amountLabel" data-i18n="field.amount">Amount (€)</label>
               <input type="number" id="amountInput" class="mono" min="0" step="0.01" placeholder="0.00" />
             </div>
             <div class="field">
               <label for="dateInput" data-i18n="field.date">Date</label>
               <input type="date" id="dateInput" />
+            </div>
+            <div class="field" style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="recurringCheckbox" style="width:auto;" />
+              <label for="recurringCheckbox" data-i18n="field.recurring" style="margin:0; display:inline;">Repeat this every month</label>
             </div>
             <button type="submit" class="submit-btn" data-i18n="btn.addEntry">Add entry</button>
             <p class="err" id="formErr"></p>
@@ -554,7 +579,7 @@
           <input type="text" id="goalNameInput" data-i18n-placeholder="placeholder.goalName" placeholder="e.g. New laptop" maxlength="60" />
         </div>
         <div class="field amt-field">
-          <label for="goalTargetInput" data-i18n="field.goalTarget">Target (€)</label>
+          <label for="goalTargetInput" id="goalTargetLabel" data-i18n="field.goalTarget">Target (€)</label>
           <input type="number" id="goalTargetInput" class="mono" min="0" step="0.01" placeholder="0.00" />
         </div>
         <div class="goal-form-actions">
@@ -565,6 +590,13 @@
       </form>
       <div class="goals-grid" id="goalsGrid"></div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-head">
+      <h2 data-i18n="card.permanentMovements">Permanent movements</h2>
+    </div>
+    <div class="card-body" id="recurringList"></div>
   </div>
 
   <div class="card" style="margin-top:20px;">
@@ -670,25 +702,28 @@ import {
       "msg.resetLinkSent": "Check your inbox — we've sent a password reset link to {email}.",
       "loading": "Loading…",
       "settings.title": "Settings", "settings.appearance": "Appearance", "settings.theme": "Theme",
-      "settings.accentColor": "Accent color", "settings.language": "Language", "settings.account": "Account",
+      "settings.accentColor": "Accent color", "settings.language": "Language", "settings.currency": "Currency", "settings.account": "Account",
       "settings.signedInAs": "Signed in as", "settings.dangerZone": "Danger zone",
       "settings.dangerNote": "Erases all your entries and goals from your account. Your login stays active. Cannot be undone.",
       "theme.light": "Light", "theme.dark": "Dark", "theme.system": "System",
       "msg.passwordUpdated": "Password updated.",
       "app.kicker": "Monthly Ledger",
-      "stat.netThisMonth": "Net this month", "stat.netSub": "Income minus expenses · resets each month",
+      "stat.netThisMonth": "Money saved this month", "stat.netSub": "Income minus expenses · resets each month",
       "stat.income": "Income", "stat.expenses": "Expenses", "stat.thisMonth": "this month",
-      "stat.netForYear": "Net for the year",
+      "stat.netForYear": "Money saved this year",
       "card.addEntry": "Add entry", "card.spendingByCategory": "Spending by category", "card.transactions": "Transactions",
-      "card.savingsGoals": "Savings goals",
+      "card.savingsGoals": "Savings goals", "card.permanentMovements": "Permanent movements",
+      "field.recurring": "Repeat this every month",
+      "empty.noRecurring": "No permanent movements yet — check the box on an entry to make it repeat monthly.",
+      "recurring.dayLabel": "Day {day}", "aria.deleteRecurring": "Stop this permanent movement",
       "field.type": "Type", "type.income": "Income", "type.expense": "Expense",
       "field.description": "Description", "placeholder.description": "e.g. Grocery run",
       "field.category": "Category", "placeholder.newCategory": "New category name", "option.newCategory": "+ New category…",
-      "field.amount": "Amount (€)", "field.date": "Date",
+      "field.amount": "Amount ({symbol})", "field.date": "Date",
       "th.date": "Date", "th.description": "Description", "th.category": "Category", "th.amount": "Amount",
       "empty.noTransactions": "No transactions this month yet.", "empty.noExpensesMonth": "No expenses recorded this month.",
       "empty.noGoals": "No savings goals yet — add one to start tracking progress.",
-      "field.goalName": "Name", "placeholder.goalName": "e.g. New laptop", "field.goalTarget": "Target (€)",
+      "field.goalName": "Name", "placeholder.goalName": "e.g. New laptop", "field.goalTarget": "Target ({symbol})",
       "status.achieved": "Achieved", "status.onTrack": "On track", "status.behind": "Behind",
       "goal.leftToSave": "{amount} left to save", "goal.targetReached": "Target reached",
       "goal.contributionDescription": "Savings: {name}",
@@ -731,25 +766,28 @@ import {
       "msg.resetLinkSent": "Revisa tu correo — hemos enviado un enlace para restablecer tu contraseña a {email}.",
       "loading": "Cargando…",
       "settings.title": "Ajustes", "settings.appearance": "Apariencia", "settings.theme": "Tema",
-      "settings.accentColor": "Color de acento", "settings.language": "Idioma", "settings.account": "Cuenta",
+      "settings.accentColor": "Color de acento", "settings.language": "Idioma", "settings.currency": "Moneda", "settings.account": "Cuenta",
       "settings.signedInAs": "Sesión iniciada como", "settings.dangerZone": "Zona de peligro",
       "settings.dangerNote": "Borra todos tus movimientos y metas de tu cuenta. Tu sesión seguirá activa. No se puede deshacer.",
       "theme.light": "Claro", "theme.dark": "Oscuro", "theme.system": "Sistema",
       "msg.passwordUpdated": "Contraseña actualizada.",
       "app.kicker": "Libro mensual",
-      "stat.netThisMonth": "Neto este mes", "stat.netSub": "Ingresos menos gastos · se reinicia cada mes",
+      "stat.netThisMonth": "Dinero ahorrado este mes", "stat.netSub": "Ingresos menos gastos · se reinicia cada mes",
       "stat.income": "Ingresos", "stat.expenses": "Gastos", "stat.thisMonth": "este mes",
-      "stat.netForYear": "Neto del año",
+      "stat.netForYear": "Dinero ahorrado este año",
       "card.addEntry": "Añadir movimiento", "card.spendingByCategory": "Gasto por categoría", "card.transactions": "Movimientos",
-      "card.savingsGoals": "Metas de ahorro",
+      "card.savingsGoals": "Metas de ahorro", "card.permanentMovements": "Movimientos fijos",
+      "field.recurring": "Repetir esto cada mes",
+      "empty.noRecurring": "Aún no hay movimientos fijos — marca la casilla en un movimiento para repetirlo cada mes.",
+      "recurring.dayLabel": "Día {day}", "aria.deleteRecurring": "Detener este movimiento fijo",
       "field.type": "Tipo", "type.income": "Ingreso", "type.expense": "Gasto",
       "field.description": "Descripción", "placeholder.description": "ej. Compra del súper",
       "field.category": "Categoría", "placeholder.newCategory": "Nombre de la nueva categoría", "option.newCategory": "+ Nueva categoría…",
-      "field.amount": "Importe (€)", "field.date": "Fecha",
+      "field.amount": "Importe ({symbol})", "field.date": "Fecha",
       "th.date": "Fecha", "th.description": "Descripción", "th.category": "Categoría", "th.amount": "Importe",
       "empty.noTransactions": "Aún no hay movimientos este mes.", "empty.noExpensesMonth": "No hay gastos registrados este mes.",
       "empty.noGoals": "Aún no hay metas de ahorro — añade una para empezar a seguir tu progreso.",
-      "field.goalName": "Nombre", "placeholder.goalName": "ej. Portátil nuevo", "field.goalTarget": "Objetivo (€)",
+      "field.goalName": "Nombre", "placeholder.goalName": "ej. Portátil nuevo", "field.goalTarget": "Objetivo ({symbol})",
       "status.achieved": "Cumplida", "status.onTrack": "En camino", "status.behind": "Atrasada",
       "goal.leftToSave": "Faltan {amount} por ahorrar", "goal.targetReached": "Objetivo alcanzado",
       "goal.contributionDescription": "Ahorro: {name}",
@@ -792,25 +830,28 @@ import {
       "msg.resetLinkSent": "Vérifiez votre boîte de réception — nous avons envoyé un lien de réinitialisation à {email}.",
       "loading": "Chargement…",
       "settings.title": "Paramètres", "settings.appearance": "Apparence", "settings.theme": "Thème",
-      "settings.accentColor": "Couleur d'accent", "settings.language": "Langue", "settings.account": "Compte",
+      "settings.accentColor": "Couleur d'accent", "settings.language": "Langue", "settings.currency": "Devise", "settings.account": "Compte",
       "settings.signedInAs": "Connecté en tant que", "settings.dangerZone": "Zone de danger",
       "settings.dangerNote": "Efface toutes vos opérations et objectifs de votre compte. Votre connexion reste active. Action irréversible.",
       "theme.light": "Clair", "theme.dark": "Sombre", "theme.system": "Système",
       "msg.passwordUpdated": "Mot de passe mis à jour.",
       "app.kicker": "Registre mensuel",
-      "stat.netThisMonth": "Net ce mois-ci", "stat.netSub": "Revenus moins dépenses · réinitialisé chaque mois",
+      "stat.netThisMonth": "Argent économisé ce mois-ci", "stat.netSub": "Revenus moins dépenses · réinitialisé chaque mois",
       "stat.income": "Revenus", "stat.expenses": "Dépenses", "stat.thisMonth": "ce mois-ci",
-      "stat.netForYear": "Net de l'année",
+      "stat.netForYear": "Argent économisé cette année",
       "card.addEntry": "Ajouter une opération", "card.spendingByCategory": "Dépenses par catégorie", "card.transactions": "Opérations",
-      "card.savingsGoals": "Objectifs d'épargne",
+      "card.savingsGoals": "Objectifs d'épargne", "card.permanentMovements": "Mouvements permanents",
+      "field.recurring": "Répéter chaque mois",
+      "empty.noRecurring": "Aucun mouvement permanent pour l'instant — cochez la case sur une opération pour la répéter chaque mois.",
+      "recurring.dayLabel": "Jour {day}", "aria.deleteRecurring": "Arrêter ce mouvement permanent",
       "field.type": "Type", "type.income": "Revenu", "type.expense": "Dépense",
       "field.description": "Description", "placeholder.description": "ex. Courses",
       "field.category": "Catégorie", "placeholder.newCategory": "Nom de la nouvelle catégorie", "option.newCategory": "+ Nouvelle catégorie…",
-      "field.amount": "Montant (€)", "field.date": "Date",
+      "field.amount": "Montant ({symbol})", "field.date": "Date",
       "th.date": "Date", "th.description": "Description", "th.category": "Catégorie", "th.amount": "Montant",
       "empty.noTransactions": "Aucune opération ce mois-ci.", "empty.noExpensesMonth": "Aucune dépense enregistrée ce mois-ci.",
       "empty.noGoals": "Aucun objectif d'épargne pour l'instant — ajoutez-en un pour suivre votre progression.",
-      "field.goalName": "Nom", "placeholder.goalName": "ex. Nouvel ordinateur", "field.goalTarget": "Objectif (€)",
+      "field.goalName": "Nom", "placeholder.goalName": "ex. Nouvel ordinateur", "field.goalTarget": "Objectif ({symbol})",
       "status.achieved": "Atteint", "status.onTrack": "En bonne voie", "status.behind": "En retard",
       "goal.leftToSave": "Il reste {amount} à épargner", "goal.targetReached": "Objectif atteint",
       "goal.contributionDescription": "Épargne : {name}",
@@ -860,16 +901,31 @@ import {
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
     });
+    var symbol = currencySymbol((state && state.currency) || "EUR");
+    var amountLabelEl = document.getElementById("amountLabel");
+    var goalTargetLabelEl = document.getElementById("goalTargetLabel");
+    if (amountLabelEl) amountLabelEl.textContent = t("field.amount").replace("{symbol}", symbol);
+    if (goalTargetLabelEl) goalTargetLabelEl.textContent = t("field.goalTarget").replace("{symbol}", symbol);
   }
   function syncLanguageButtons() {
     document.querySelectorAll("[data-lang]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === (activeLanguage || "en")));
     });
   }
+  function currencySymbol(code) {
+    try {
+      var parts = new Intl.NumberFormat(LOCALE_MAP[activeLanguage || "en"], { style: "currency", currency: code }).formatToParts(0);
+      var p = parts.find(function (x) { return x.type === "currency"; });
+      return p ? p.value : code;
+    } catch (e) { return code; }
+  }
+  function rebuildFmt() {
+    fmt = new Intl.NumberFormat(LOCALE_MAP[activeLanguage || "en"], { style: "currency", currency: (state && state.currency) || "EUR" });
+  }
   function applyLanguageVisuals(lang) {
     activeLanguage = lang || "en";
     document.documentElement.lang = activeLanguage;
-    fmt = new Intl.NumberFormat(LOCALE_MAP[activeLanguage], { style: "currency", currency: "EUR" });
+    rebuildFmt();
     applyStaticTranslations();
     syncLanguageButtons();
   }
@@ -898,8 +954,8 @@ import {
   }
   function defaultState() {
     return {
-      entries: [], goals: [], categoryOrder: PRESET_CATEGORIES.slice(),
-      themeMode: "system", accent: null, language: activeLanguage || "en"
+      entries: [], goals: [], recurring: [], categoryOrder: PRESET_CATEGORIES.slice(),
+      themeMode: "system", accent: null, language: activeLanguage || "en", currency: "EUR"
     };
   }
 
@@ -925,13 +981,18 @@ import {
     if (!Array.isArray(state.entries)) state.entries = [];
     if (!Array.isArray(state.categoryOrder) || !state.categoryOrder.length) state.categoryOrder = PRESET_CATEGORIES.slice();
     if (!Array.isArray(state.goals)) state.goals = [];
+    if (!Array.isArray(state.recurring)) state.recurring = [];
     if (!state.themeMode) state.themeMode = "system";
     if (!state.language) state.language = "en";
+    if (!state.currency) state.currency = "EUR";
     applyThemeMode(state.themeMode);
     if (state.accent) applyAccent(state.accent);
     applyLanguageVisuals(state.language);
     try { localStorage.setItem(PREF_LANG_KEY, state.language); } catch (e) {}
     syncThemeButtons();
+    var currencySelectEl = document.getElementById("currencySelect");
+    if (currencySelectEl) currencySelectEl.value = state.currency;
+    materializeRecurring();
     renderCategoryOptions();
     renderAll();
   }
@@ -1010,11 +1071,22 @@ import {
     if (!cat) { errEl.textContent = t("err.category"); return; }
 
     ensureCategory(cat);
+    var roundedAmount = Math.round(amount * 100) / 100;
     state.entries.push({
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
       date: date, description: desc, category: cat, type: entryType,
-      amount: Math.round(amount * 100) / 100
+      amount: roundedAmount
     });
+    var recurringCheckbox = document.getElementById("recurringCheckbox");
+    if (recurringCheckbox && recurringCheckbox.checked) {
+      var dayOfMonth = parseInt(date.split("-")[2], 10);
+      state.recurring.push({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        description: desc, category: cat, type: entryType, amount: roundedAmount,
+        day: dayOfMonth, lastMonthKey: monthKeyOf(date)
+      });
+      recurringCheckbox.checked = false;
+    }
     save();
 
     document.getElementById("descInput").value = "";
@@ -1032,6 +1104,15 @@ import {
     state.entries = state.entries.filter(function (en) { return en.id !== id; });
     save();
     renderAll();
+  });
+
+  document.getElementById("recurringList").addEventListener("click", function (e) {
+    var btn = e.target.closest(".row-del");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    state.recurring = state.recurring.filter(function (r) { return r.id !== id; });
+    save();
+    renderRecurring();
   });
 
   document.getElementById("prevMonth").addEventListener("click", function () { viewMonth -= 1; renderAll(); });
@@ -1128,6 +1209,55 @@ import {
     renderTable(monthEntries);
     renderYearly();
     renderGoals(net);
+    renderRecurring();
+  }
+
+  function daysInMonth(year, monthIndex) {
+    return new Date(year, monthIndex + 1, 0).getDate();
+  }
+  function materializeRecurring() {
+    if (!Array.isArray(state.recurring) || !state.recurring.length) return;
+    var currentMonthKey = today.getFullYear() * 12 + today.getMonth();
+    var changed = false;
+    state.recurring.forEach(function (r) {
+      if (typeof r.lastMonthKey !== "number") r.lastMonthKey = currentMonthKey - 1;
+      while (r.lastMonthKey < currentMonthKey) {
+        var nextMonthKey = r.lastMonthKey + 1;
+        var y = Math.floor(nextMonthKey / 12), m = nextMonthKey % 12;
+        var day = Math.min(r.day, daysInMonth(y, m));
+        var dateStr = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        ensureCategory(r.category);
+        state.entries.push({
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          date: dateStr, description: r.description, category: r.category, type: r.type,
+          amount: r.amount, recurringId: r.id
+        });
+        r.lastMonthKey = nextMonthKey;
+        changed = true;
+      }
+    });
+    if (changed) save();
+  }
+  function renderRecurring() {
+    var wrap = document.getElementById("recurringList");
+    if (!state.recurring.length) {
+      wrap.innerHTML = '<p class="empty">' + t("empty.noRecurring") + '</p>';
+      return;
+    }
+    wrap.innerHTML = state.recurring.map(function (r) {
+      var signedAmt = (r.type === "income" ? "+" : "−") + fmt.format(r.amount);
+      var amtClass = r.type === "income" ? "pos" : "neg";
+      var color = categoryColor(r.category);
+      var label = categoryDisplayName(r.category);
+      return '<div class="recurring-row">' +
+        '<span class="dot" style="background:' + color + '"></span>' +
+        '<span class="recurring-desc">' + escapeHtml(r.description) + '</span>' +
+        '<span class="pill">' + escapeHtml(label) + '</span>' +
+        '<span class="recurring-day mono">' + t("recurring.dayLabel").replace("{day}", r.day) + '</span>' +
+        '<span class="mono ' + amtClass + '">' + signedAmt + '</span>' +
+        '<button class="row-del" data-id="' + r.id + '" aria-label="' + t("aria.deleteRecurring") + '">✕</button>' +
+        '</div>';
+    }).join("");
   }
 
   function renderGoals(monthNet) {
@@ -1405,6 +1535,15 @@ import {
     });
   });
 
+  document.getElementById("currencySelect").addEventListener("change", function () {
+    state.currency = this.value;
+    rebuildFmt();
+    applyStaticTranslations();
+    save();
+    renderCategoryOptions();
+    renderAll();
+  });
+
   accentPicker.addEventListener("input", function () {
     state.accent = accentPicker.value;
     applyAccent(state.accent);
@@ -1459,10 +1598,12 @@ import {
   document.getElementById("resetAllBtn").addEventListener("click", function () {
     var ok = window.confirm(t("confirm.resetAllData"));
     if (!ok || !currentUid) return;
+    var keepCurrency = state.currency;
     state = defaultState();
     state.themeMode = document.documentElement.getAttribute("data-theme") || "system";
     state.accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || null;
     state.language = activeLanguage;
+    state.currency = keepCurrency || "EUR";
     save();
     renderCategoryOptions();
     renderAll();
