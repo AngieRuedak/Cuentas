@@ -28,6 +28,8 @@
     --good-soft:   #e3f6e3;
     --critical:    #b3312f;
     --critical-soft: #f8e6e5;
+    --warning:     #a15c07;
+    --warning-soft: #f6ecd9;
     --focus:       var(--accent);
     --shadow:      0 1px 2px rgba(20,23,26,0.06), 0 8px 24px -12px rgba(20,23,26,0.18);
 
@@ -51,6 +53,8 @@
       --good-soft:   #17321a;
       --critical:    #e6807e;
       --critical-soft: #3a2020;
+      --warning:     #e0a030;
+      --warning-soft: #3a2f18;
       --focus:       var(--accent);
       --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
 
@@ -74,6 +78,8 @@
     --good-soft:   #17321a;
     --critical:    #e6807e;
     --critical-soft: #3a2020;
+    --warning:     #e0a030;
+    --warning-soft: #3a2f18;
     --focus:       var(--accent);
     --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
 
@@ -96,6 +102,8 @@
     --good-soft:   #e3f6e3;
     --critical:    #b3312f;
     --critical-soft: #f8e6e5;
+    --warning:     #a15c07;
+    --warning-soft: #f6ecd9;
     --focus:       var(--accent);
     --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
     --s5: #e87ba4; --s6: #008300; --s7: #4a3aa7; --s8: #e34948;
@@ -160,12 +168,12 @@
   .submit-btn:active { transform: translateY(1px); }
   .err { color: var(--critical); font-size: 12px; min-height: 16px; margin-top: 6px; }
 
-  .cat-row { display: grid; grid-template-columns: 108px 1fr 68px; align-items: center; gap: 10px; padding: 7px 0; }
+  .cat-row { display: grid; grid-template-columns: 108px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; }
   .cat-name { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dot { width: 9px; height: 9px; border-radius: 2px; flex: none; }
   .bar-track { height: 12px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 3px; }
-  .cat-amt { font-size: 12.5px; text-align: right; color: var(--ink-1); font-weight: 600; }
+  .cat-amt { font-size: 12.5px; text-align: right; color: var(--ink-1); font-weight: 600; white-space: nowrap; }
   .empty { color: var(--ink-muted); font-size: 13px; padding: 6px 0 2px; }
 
   table.ledger { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -243,6 +251,20 @@
   .recurring-desc { font-size: 13.5px; color: var(--ink-1); }
   .recurring-day { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
   @media (max-width: 560px) { .recurring-row { grid-template-columns: auto 1fr auto; row-gap: 6px; } .recurring-day { grid-column: 2 / 4; } }
+
+  .txn-search { width: 100%; font-size: 13.5px; padding: 8px 10px; margin-bottom: 12px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--page); color: var(--ink-1); font-family: inherit; }
+  .txn-search:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  .budget-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+  .budget-cat-name { font-size: 13px; color: var(--ink-2); }
+  .budget-input { width: 100px; font-size: 13px; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--hairline); background: var(--page); color: var(--ink-1); font-family: inherit; }
+  #budgetsForm { padding-bottom: 14px; margin-bottom: 10px; border-bottom: 1px solid var(--hairline-2); }
+
+  .trend-chart { display: flex; align-items: flex-end; gap: 8px; height: 128px; padding-top: 6px; }
+  .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .trend-bar { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; margin: 0 auto; }
+  .trend-col .m-label { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; font-weight: 600; }
+  #trendCategorySelect { max-width: 180px; }
 
   .brand-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin: 0 auto 18px; box-shadow: var(--shadow); }
   .brand-logo-sm { width: 44px; height: 44px; border-radius: 11px; flex: none; box-shadow: var(--shadow); }
@@ -457,6 +479,12 @@
     </section>
 
     <section class="settings-section">
+      <h3 data-i18n="settings.exportData">Export data</h3>
+      <p class="settings-note" data-i18n="settings.exportNote">Download all your transactions as a spreadsheet file.</p>
+      <button type="button" class="btn-secondary" id="exportCsvBtn" data-i18n="btn.exportCsv">Download CSV</button>
+    </section>
+
+    <section class="settings-section">
       <h3 data-i18n="settings.dangerZone">Danger zone</h3>
       <p class="settings-note" data-i18n="settings.dangerNote">Erases all your entries and goals from your account. Your login stays active. Cannot be undone.</p>
       <button type="button" class="btn-danger" id="resetAllBtn" data-i18n="btn.resetAllData">Reset all app data</button>
@@ -542,14 +570,21 @@
       </div>
 
       <div class="card">
-        <div class="card-head"><h2 data-i18n="card.spendingByCategory">Spending by category</h2></div>
-        <div class="card-body" id="catBreakdown"></div>
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 data-i18n="card.spendingByCategory">Spending by category</h2>
+          <button type="button" class="link-btn" id="toggleBudgetsBtn" style="padding:0;" data-i18n="btn.editBudgets">Edit budgets</button>
+        </div>
+        <div class="card-body">
+          <div id="budgetsForm" style="display:none;"></div>
+          <div id="catBreakdown"></div>
+        </div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-head"><h2 data-i18n="card.transactions">Transactions</h2></div>
       <div class="card-body table-scroll">
+        <input type="search" id="txnSearch" class="txn-search" data-i18n-placeholder="placeholder.searchTransactions" placeholder="Search transactions…" autocomplete="off" />
         <table class="ledger">
           <thead>
             <tr>
@@ -619,6 +654,16 @@
         </div>
       </div>
       <div class="year-chart" id="yearChart"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 data-i18n="card.spendingTrend">Spending trend</h2>
+      <select id="trendCategorySelect"></select>
+    </div>
+    <div class="card-body">
+      <div class="trend-chart" id="trendChart"></div>
     </div>
   </div>
 </div>
@@ -703,7 +748,10 @@ import {
       "loading": "Loading…",
       "settings.title": "Settings", "settings.appearance": "Appearance", "settings.theme": "Theme",
       "settings.accentColor": "Accent color", "settings.language": "Language", "settings.currency": "Currency", "settings.account": "Account",
-      "settings.signedInAs": "Signed in as", "settings.dangerZone": "Danger zone",
+      "settings.signedInAs": "Signed in as",
+      "settings.exportData": "Export data", "settings.exportNote": "Download all your transactions as a spreadsheet file.",
+      "btn.exportCsv": "Download CSV",
+      "settings.dangerZone": "Danger zone",
       "settings.dangerNote": "Erases all your entries and goals from your account. Your login stays active. Cannot be undone.",
       "theme.light": "Light", "theme.dark": "Dark", "theme.system": "System",
       "msg.passwordUpdated": "Password updated.",
@@ -712,6 +760,9 @@ import {
       "stat.income": "Income", "stat.expenses": "Expenses", "stat.thisMonth": "this month",
       "stat.netForYear": "Money saved this year",
       "card.addEntry": "Add entry", "card.spendingByCategory": "Spending by category", "card.transactions": "Transactions",
+      "card.spendingTrend": "Spending trend",
+      "btn.editBudgets": "Edit budgets", "btn.saveBudgets": "Save budgets", "placeholder.noBudget": "No budget",
+      "placeholder.searchTransactions": "Search transactions…", "empty.noSearchResults": "No transactions match your search.",
       "card.savingsGoals": "Savings goals", "card.permanentMovements": "Permanent movements",
       "field.recurring": "Repeat this every month",
       "empty.noRecurring": "No permanent movements yet — check the box on an entry to make it repeat monthly.",
@@ -767,7 +818,10 @@ import {
       "loading": "Cargando…",
       "settings.title": "Ajustes", "settings.appearance": "Apariencia", "settings.theme": "Tema",
       "settings.accentColor": "Color de acento", "settings.language": "Idioma", "settings.currency": "Moneda", "settings.account": "Cuenta",
-      "settings.signedInAs": "Sesión iniciada como", "settings.dangerZone": "Zona de peligro",
+      "settings.signedInAs": "Sesión iniciada como",
+      "settings.exportData": "Exportar datos", "settings.exportNote": "Descarga todos tus movimientos como un archivo de hoja de cálculo.",
+      "btn.exportCsv": "Descargar CSV",
+      "settings.dangerZone": "Zona de peligro",
       "settings.dangerNote": "Borra todos tus movimientos y metas de tu cuenta. Tu sesión seguirá activa. No se puede deshacer.",
       "theme.light": "Claro", "theme.dark": "Oscuro", "theme.system": "Sistema",
       "msg.passwordUpdated": "Contraseña actualizada.",
@@ -776,6 +830,9 @@ import {
       "stat.income": "Ingresos", "stat.expenses": "Gastos", "stat.thisMonth": "este mes",
       "stat.netForYear": "Dinero ahorrado este año",
       "card.addEntry": "Añadir movimiento", "card.spendingByCategory": "Gasto por categoría", "card.transactions": "Movimientos",
+      "card.spendingTrend": "Tendencia de gasto",
+      "btn.editBudgets": "Editar presupuestos", "btn.saveBudgets": "Guardar presupuestos", "placeholder.noBudget": "Sin presupuesto",
+      "placeholder.searchTransactions": "Buscar movimientos…", "empty.noSearchResults": "Ningún movimiento coincide con tu búsqueda.",
       "card.savingsGoals": "Metas de ahorro", "card.permanentMovements": "Movimientos fijos",
       "field.recurring": "Repetir esto cada mes",
       "empty.noRecurring": "Aún no hay movimientos fijos — marca la casilla en un movimiento para repetirlo cada mes.",
@@ -831,7 +888,10 @@ import {
       "loading": "Chargement…",
       "settings.title": "Paramètres", "settings.appearance": "Apparence", "settings.theme": "Thème",
       "settings.accentColor": "Couleur d'accent", "settings.language": "Langue", "settings.currency": "Devise", "settings.account": "Compte",
-      "settings.signedInAs": "Connecté en tant que", "settings.dangerZone": "Zone de danger",
+      "settings.signedInAs": "Connecté en tant que",
+      "settings.exportData": "Exporter les données", "settings.exportNote": "Téléchargez toutes vos opérations sous forme de fichier tableur.",
+      "btn.exportCsv": "Télécharger le CSV",
+      "settings.dangerZone": "Zone de danger",
       "settings.dangerNote": "Efface toutes vos opérations et objectifs de votre compte. Votre connexion reste active. Action irréversible.",
       "theme.light": "Clair", "theme.dark": "Sombre", "theme.system": "Système",
       "msg.passwordUpdated": "Mot de passe mis à jour.",
@@ -840,6 +900,9 @@ import {
       "stat.income": "Revenus", "stat.expenses": "Dépenses", "stat.thisMonth": "ce mois-ci",
       "stat.netForYear": "Argent économisé cette année",
       "card.addEntry": "Ajouter une opération", "card.spendingByCategory": "Dépenses par catégorie", "card.transactions": "Opérations",
+      "card.spendingTrend": "Tendance des dépenses",
+      "btn.editBudgets": "Modifier les budgets", "btn.saveBudgets": "Enregistrer les budgets", "placeholder.noBudget": "Aucun budget",
+      "placeholder.searchTransactions": "Rechercher des opérations…", "empty.noSearchResults": "Aucune opération ne correspond à votre recherche.",
       "card.savingsGoals": "Objectifs d'épargne", "card.permanentMovements": "Mouvements permanents",
       "field.recurring": "Répéter chaque mois",
       "empty.noRecurring": "Aucun mouvement permanent pour l'instant — cochez la case sur une opération pour la répéter chaque mois.",
@@ -954,7 +1017,7 @@ import {
   }
   function defaultState() {
     return {
-      entries: [], goals: [], recurring: [], categoryOrder: PRESET_CATEGORIES.slice(),
+      entries: [], goals: [], recurring: [], budgets: {}, categoryOrder: PRESET_CATEGORIES.slice(),
       themeMode: "system", accent: null, language: activeLanguage || "en", currency: "EUR"
     };
   }
@@ -982,6 +1045,7 @@ import {
     if (!Array.isArray(state.categoryOrder) || !state.categoryOrder.length) state.categoryOrder = PRESET_CATEGORIES.slice();
     if (!Array.isArray(state.goals)) state.goals = [];
     if (!Array.isArray(state.recurring)) state.recurring = [];
+    if (!state.budgets || typeof state.budgets !== "object") state.budgets = {};
     if (!state.themeMode) state.themeMode = "system";
     if (!state.language) state.language = "en";
     if (!state.currency) state.currency = "EUR";
@@ -1194,6 +1258,7 @@ import {
     document.getElementById("monthLabel").textContent = monthLabelOf(viewMonth);
 
     var monthEntries = state.entries.filter(function (en) { return monthKeyOf(en.date) === viewMonth; });
+    lastMonthEntries = monthEntries;
     var income = monthEntries.filter(function (en) { return en.type === "income"; }).reduce(function (s, en) { return s + en.amount; }, 0);
     var expense = monthEntries.filter(function (en) { return en.type === "expense"; }).reduce(function (s, en) { return s + en.amount; }, 0);
     document.getElementById("incomeValue").textContent = fmt.format(income);
@@ -1210,7 +1275,9 @@ import {
     renderYearly();
     renderGoals(net);
     renderRecurring();
+    renderTrend();
   }
+  var lastMonthEntries = [];
 
   function daysInMonth(year, monthIndex) {
     return new Date(year, monthIndex + 1, 0).getDate();
@@ -1344,6 +1411,47 @@ import {
     }).join("");
   }
 
+  var trendCategory = null;
+  function renderTrend() {
+    var select = document.getElementById("trendCategorySelect");
+    var chart = document.getElementById("trendChart");
+    var categories = state.categoryOrder;
+    if (!categories.length) { select.innerHTML = ""; chart.innerHTML = ""; return; }
+
+    var spentThisMonth = {};
+    state.entries.filter(function (en) { return en.type === "expense" && monthKeyOf(en.date) === viewMonth; }).forEach(function (en) {
+      spentThisMonth[en.category] = (spentThisMonth[en.category] || 0) + en.amount;
+    });
+    var autoCat = categories[0];
+    var topAmt = -1;
+    Object.keys(spentThisMonth).forEach(function (c) {
+      if (spentThisMonth[c] > topAmt) { topAmt = spentThisMonth[c]; autoCat = c; }
+    });
+    var effectiveCat = (trendCategory && categories.indexOf(trendCategory) !== -1) ? trendCategory : autoCat;
+
+    select.innerHTML = categories.map(function (c) {
+      return '<option value="' + escapeHtml(c) + '"' + (c === effectiveCat ? " selected" : "") + '>' + escapeHtml(categoryDisplayName(c)) + '</option>';
+    }).join("");
+
+    var months = [];
+    for (var i = 5; i >= 0; i--) months.push(viewMonth - i);
+    var totals = months.map(function (mk) {
+      return state.entries.filter(function (en) { return en.type === "expense" && en.category === effectiveCat && monthKeyOf(en.date) === mk; })
+        .reduce(function (s, en) { return s + en.amount; }, 0);
+    });
+    var maxTotal = Math.max.apply(null, totals.concat([0.01]));
+    var color = categoryColor(effectiveCat);
+    chart.innerHTML = months.map(function (mk, i) {
+      var pct = totals[i] > 0 ? Math.max(4, Math.round((totals[i] / maxTotal) * 100)) : 0;
+      var abbr = new Date(2000, mk % 12 < 0 ? mk % 12 + 12 : mk % 12, 1).toLocaleDateString(LOCALE_MAP[activeLanguage || "en"], { month: "short" });
+      var title = monthLabelOf(mk) + ": " + fmt.format(totals[i]);
+      return '<div class="trend-col" title="' + escapeHtml(title) + '">' +
+        '<span class="trend-bar" style="height:' + pct + '%; background:' + color + '"></span>' +
+        '<span class="m-label">' + abbr + '</span>' +
+        '</div>';
+    }).join("");
+  }
+
   function renderCategoryBreakdown(monthEntries, totalExpense) {
     var wrap = document.getElementById("catBreakdown");
     var byCat = {};
@@ -1359,26 +1467,55 @@ import {
     }
     var max = rows[0].amount;
     wrap.innerHTML = rows.map(function (r) {
-      var pct = totalExpense ? Math.round((r.amount / totalExpense) * 100) : 0;
-      var width = max ? Math.max(4, Math.round((r.amount / max) * 100)) : 0;
       var color = categoryColor(r.name);
       var label = categoryDisplayName(r.name);
+      var budget = state.budgets && state.budgets[r.name];
+      var width, fillColor, amountText;
+      if (budget) {
+        width = Math.min(100, Math.max(4, Math.round((r.amount / budget) * 100)));
+        var ratio = r.amount / budget;
+        fillColor = ratio >= 1 ? "var(--critical)" : ratio >= 0.8 ? "var(--warning)" : color;
+        amountText = fmt.format(r.amount) + ' / ' + fmt.format(budget);
+      } else {
+        width = max ? Math.max(4, Math.round((r.amount / max) * 100)) : 0;
+        fillColor = color;
+        amountText = fmt.format(r.amount);
+      }
       return '<div class="cat-row">' +
         '<span class="cat-name" title="' + escapeHtml(label) + '"><span class="dot" style="background:' + color + '"></span>' + escapeHtml(label) + '</span>' +
-        '<span class="bar-track"><span class="bar-fill" style="width:' + width + '%; background:' + color + '"></span></span>' +
-        '<span class="cat-amt mono">' + fmt.format(r.amount) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + width + '%; background:' + fillColor + '"></span></span>' +
+        '<span class="cat-amt mono">' + amountText + '</span>' +
         '</div>';
     }).join("");
+  }
+  function renderBudgetsForm() {
+    var wrap = document.getElementById("budgetsForm");
+    wrap.innerHTML = state.categoryOrder.map(function (c) {
+      var label = categoryDisplayName(c);
+      var val = (state.budgets && state.budgets[c]) || "";
+      return '<div class="budget-row">' +
+        '<span class="budget-cat-name">' + escapeHtml(label) + '</span>' +
+        '<input type="number" min="0" step="0.01" class="budget-input" data-cat="' + escapeHtml(c) + '" value="' + val + '" placeholder="' + t("placeholder.noBudget") + '" />' +
+        '</div>';
+    }).join("") + '<button type="button" class="submit-btn" id="saveBudgetsBtn" style="margin-top:10px;">' + t("btn.saveBudgets") + '</button>';
   }
 
   function renderTable(monthEntries) {
     var body = document.getElementById("ledgerBody");
     var emptyEl = document.getElementById("tableEmpty");
-    var sorted = monthEntries.slice().sort(function (a, b) {
+    var filtered = monthEntries;
+    if (txnSearchQuery) {
+      filtered = monthEntries.filter(function (en) {
+        var label = categoryDisplayName(en.category).toLowerCase();
+        return en.description.toLowerCase().indexOf(txnSearchQuery) !== -1 || label.indexOf(txnSearchQuery) !== -1;
+      });
+    }
+    var sorted = filtered.slice().sort(function (a, b) {
       return b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
     });
     if (!sorted.length) {
       body.innerHTML = "";
+      emptyEl.textContent = txnSearchQuery ? t("empty.noSearchResults") : t("empty.noTransactions");
       emptyEl.style.display = "block";
       return;
     }
@@ -1542,6 +1679,61 @@ import {
     save();
     renderCategoryOptions();
     renderAll();
+  });
+
+  document.getElementById("toggleBudgetsBtn").addEventListener("click", function () {
+    var form = document.getElementById("budgetsForm");
+    if (form.style.display === "none") {
+      renderBudgetsForm();
+      form.style.display = "block";
+    } else {
+      form.style.display = "none";
+    }
+  });
+  document.getElementById("budgetsForm").addEventListener("click", function (e) {
+    if (!e.target.closest("#saveBudgetsBtn")) return;
+    var budgets = {};
+    document.querySelectorAll(".budget-input").forEach(function (inp) {
+      var val = parseFloat(inp.value);
+      if (val > 0) budgets[inp.getAttribute("data-cat")] = Math.round(val * 100) / 100;
+    });
+    state.budgets = budgets;
+    save();
+    document.getElementById("budgetsForm").style.display = "none";
+    renderAll();
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", function () {
+    function toCsvValue(v) {
+      var s = String(v);
+      if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    var header = ["Date", "Description", "Category", "Type", "Amount"];
+    var rows = state.entries.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (en) {
+      return [en.date, en.description, categoryDisplayName(en.category), en.type, en.amount];
+    });
+    var csv = [header].concat(rows).map(function (row) { return row.map(toCsvValue).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "cuentas-export-" + todayStr() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  var txnSearchQuery = "";
+  document.getElementById("txnSearch").addEventListener("input", function () {
+    txnSearchQuery = this.value.trim().toLowerCase();
+    renderTable(lastMonthEntries);
+  });
+
+  document.getElementById("trendCategorySelect").addEventListener("change", function () {
+    trendCategory = this.value;
+    renderTrend();
   });
 
   accentPicker.addEventListener("input", function () {
