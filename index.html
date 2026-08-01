@@ -266,12 +266,14 @@
   .trend-col .m-label { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; font-weight: 600; }
   #trendCategorySelect { max-width: 180px; }
 
-  .trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-  .trend-tile { border: 1px solid var(--hairline); border-radius: 10px; padding: 12px; }
-  .trend-tile-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-  .trend-tile-name { font-size: 12.5px; font-weight: 600; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .trend-mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
-  .trend-mini-bar { flex: 1; border-radius: 2px 2px 0 0; min-width: 0; }
+  .trend-stack-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-top: 6px; }
+  .trend-stack-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; min-width: 0; }
+  .trend-stack { flex: 1; width: 100%; max-width: 34px; margin: 0 auto; display: flex; flex-direction: column; border-radius: 4px 4px 0 0; overflow: hidden; }
+  .trend-seg { width: 100%; border-bottom: 2px solid var(--surface); }
+  .trend-seg:last-child { border-bottom: none; }
+  .trend-stack-col .m-label { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; font-weight: 600; }
+  .trend-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline-2); }
+  .trend-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
 
   .brand-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin: 0 auto 18px; box-shadow: var(--shadow); }
   .brand-logo-sm { width: 44px; height: 44px; border-radius: 11px; flex: none; box-shadow: var(--shadow); }
@@ -773,6 +775,7 @@ import {
       "card.addEntry": "Add entry", "card.spendingByCategory": "Spending by category", "card.transactions": "Transactions",
       "card.spendingTrend": "Spending trend",
       "btn.showAllCategories": "Show all categories", "btn.showOneCategory": "Show one category",
+      "trend.otherCategories": "Other categories",
       "btn.editBudgets": "Edit budgets", "btn.saveBudgets": "Save budgets", "placeholder.noBudget": "No budget",
       "placeholder.searchTransactions": "Search transactions…", "empty.noSearchResults": "No transactions match your search.",
       "card.savingsGoals": "Savings goals", "card.permanentMovements": "Permanent movements",
@@ -844,6 +847,7 @@ import {
       "card.addEntry": "Añadir movimiento", "card.spendingByCategory": "Gasto por categoría", "card.transactions": "Movimientos",
       "card.spendingTrend": "Tendencia de gasto",
       "btn.showAllCategories": "Ver todas las categorías", "btn.showOneCategory": "Ver una categoría",
+      "trend.otherCategories": "Otras categorías",
       "btn.editBudgets": "Editar presupuestos", "btn.saveBudgets": "Guardar presupuestos", "placeholder.noBudget": "Sin presupuesto",
       "placeholder.searchTransactions": "Buscar movimientos…", "empty.noSearchResults": "Ningún movimiento coincide con tu búsqueda.",
       "card.savingsGoals": "Metas de ahorro", "card.permanentMovements": "Movimientos fijos",
@@ -915,6 +919,7 @@ import {
       "card.addEntry": "Ajouter une opération", "card.spendingByCategory": "Dépenses par catégorie", "card.transactions": "Opérations",
       "card.spendingTrend": "Tendance des dépenses",
       "btn.showAllCategories": "Voir toutes les catégories", "btn.showOneCategory": "Voir une catégorie",
+      "trend.otherCategories": "Autres catégories",
       "btn.editBudgets": "Modifier les budgets", "btn.saveBudgets": "Enregistrer les budgets", "placeholder.noBudget": "Aucun budget",
       "placeholder.searchTransactions": "Rechercher des opérations…", "empty.noSearchResults": "Aucune opération ne correspond à votre recherche.",
       "card.savingsGoals": "Objectifs d'épargne", "card.permanentMovements": "Mouvements permanents",
@@ -1442,7 +1447,7 @@ import {
     if (trendViewMode === "all") {
       select.style.display = "none";
       chart.style.display = "none";
-      grid.style.display = "grid";
+      grid.style.display = "block";
       renderTrendGrid();
     } else {
       select.style.display = "";
@@ -1509,21 +1514,45 @@ import {
       return;
     }
 
-    grid.innerHTML = cats.map(function (c) {
-      var totals = totalsByCategory[c];
-      var maxTotal = Math.max.apply(null, totals.concat([0.01]));
-      var color = categoryColor(c);
-      var label = categoryDisplayName(c);
-      var bars = months.map(function (mk, i) {
-        var pct = totals[i] > 0 ? Math.max(4, Math.round((totals[i] / maxTotal) * 100)) : 0;
-        var title = monthLabelOf(mk) + ": " + fmt.format(totals[i]);
-        return '<span class="trend-mini-bar" style="height:' + pct + '%; background:' + color + '" title="' + escapeHtml(title) + '"></span>';
+    var MAX_SLOTS = 8;
+    var chartCats = cats.slice(0, MAX_SLOTS);
+    if (cats.length > MAX_SLOTS) {
+      var otherTotals = months.map(function () { return 0; });
+      cats.slice(MAX_SLOTS).forEach(function (c) {
+        totalsByCategory[c].forEach(function (v, i) { otherTotals[i] += v; });
+      });
+      totalsByCategory.__trend_other__ = otherTotals;
+      chartCats.push("__trend_other__");
+    }
+    function catColor(c) { return c === "__trend_other__" ? "var(--ink-muted)" : categoryColor(c); }
+    function catLabel(c) { return c === "__trend_other__" ? t("trend.otherCategories") : categoryDisplayName(c); }
+
+    var monthTotals = months.map(function (mk, i) {
+      return chartCats.reduce(function (s, c) { return s + totalsByCategory[c][i]; }, 0);
+    });
+    var maxTotal = Math.max.apply(null, monthTotals.concat([0.01]));
+    var stackOrder = chartCats.slice().reverse();
+
+    var bars = months.map(function (mk, i) {
+      var segments = stackOrder.map(function (c) {
+        var val = totalsByCategory[c][i];
+        if (val <= 0) return "";
+        var heightPct = Math.max(1, Math.round((val / maxTotal) * 100));
+        var title = catLabel(c) + " — " + monthLabelOf(mk) + ": " + fmt.format(val);
+        return '<span class="trend-seg" style="height:' + heightPct + '%; background:' + catColor(c) + '" title="' + escapeHtml(title) + '"></span>';
       }).join("");
-      return '<div class="trend-tile">' +
-        '<div class="trend-tile-head"><span class="dot" style="background:' + color + '"></span><span class="trend-tile-name">' + escapeHtml(label) + '</span></div>' +
-        '<div class="trend-mini-chart">' + bars + '</div>' +
+      var colTitle = monthLabelOf(mk) + ": " + fmt.format(monthTotals[i]);
+      return '<div class="trend-stack-col" title="' + escapeHtml(colTitle) + '">' +
+        '<div class="trend-stack">' + segments + '</div>' +
+        '<span class="m-label">' + monthAbbrOf(mk) + '</span>' +
         '</div>';
     }).join("");
+
+    var legend = chartCats.map(function (c) {
+      return '<span class="trend-legend-item"><span class="dot" style="background:' + catColor(c) + '"></span>' + escapeHtml(catLabel(c)) + '</span>';
+    }).join("");
+
+    grid.innerHTML = '<div class="trend-stack-chart">' + bars + '</div><div class="trend-legend">' + legend + '</div>';
   }
 
   function renderCategoryBreakdown(monthEntries, totalExpense) {
