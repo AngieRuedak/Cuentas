@@ -266,6 +266,13 @@
   .trend-col .m-label { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; font-weight: 600; }
   #trendCategorySelect { max-width: 180px; }
 
+  .trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .trend-tile { border: 1px solid var(--hairline); border-radius: 10px; padding: 12px; }
+  .trend-tile-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .trend-tile-name { font-size: 12.5px; font-weight: 600; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trend-mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+  .trend-mini-bar { flex: 1; border-radius: 2px 2px 0 0; min-width: 0; }
+
   .brand-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin: 0 auto 18px; box-shadow: var(--shadow); }
   .brand-logo-sm { width: 44px; height: 44px; border-radius: 11px; flex: none; box-shadow: var(--shadow); }
 
@@ -658,12 +665,16 @@
   </div>
 
   <div class="card" style="margin-top:20px;">
-    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center;">
+    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <h2 data-i18n="card.spendingTrend">Spending trend</h2>
-      <select id="trendCategorySelect"></select>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <select id="trendCategorySelect"></select>
+        <button type="button" class="btn-secondary" id="toggleTrendViewBtn" data-i18n="btn.showAllCategories">Show all categories</button>
+      </div>
     </div>
     <div class="card-body">
       <div class="trend-chart" id="trendChart"></div>
+      <div class="trend-grid" id="trendGrid" style="display:none;"></div>
     </div>
   </div>
 </div>
@@ -761,6 +772,7 @@ import {
       "stat.netForYear": "Money saved this year",
       "card.addEntry": "Add entry", "card.spendingByCategory": "Spending by category", "card.transactions": "Transactions",
       "card.spendingTrend": "Spending trend",
+      "btn.showAllCategories": "Show all categories", "btn.showOneCategory": "Show one category",
       "btn.editBudgets": "Edit budgets", "btn.saveBudgets": "Save budgets", "placeholder.noBudget": "No budget",
       "placeholder.searchTransactions": "Search transactions…", "empty.noSearchResults": "No transactions match your search.",
       "card.savingsGoals": "Savings goals", "card.permanentMovements": "Permanent movements",
@@ -831,6 +843,7 @@ import {
       "stat.netForYear": "Dinero ahorrado este año",
       "card.addEntry": "Añadir movimiento", "card.spendingByCategory": "Gasto por categoría", "card.transactions": "Movimientos",
       "card.spendingTrend": "Tendencia de gasto",
+      "btn.showAllCategories": "Ver todas las categorías", "btn.showOneCategory": "Ver una categoría",
       "btn.editBudgets": "Editar presupuestos", "btn.saveBudgets": "Guardar presupuestos", "placeholder.noBudget": "Sin presupuesto",
       "placeholder.searchTransactions": "Buscar movimientos…", "empty.noSearchResults": "Ningún movimiento coincide con tu búsqueda.",
       "card.savingsGoals": "Metas de ahorro", "card.permanentMovements": "Movimientos fijos",
@@ -901,6 +914,7 @@ import {
       "stat.netForYear": "Argent économisé cette année",
       "card.addEntry": "Ajouter une opération", "card.spendingByCategory": "Dépenses par catégorie", "card.transactions": "Opérations",
       "card.spendingTrend": "Tendance des dépenses",
+      "btn.showAllCategories": "Voir toutes les catégories", "btn.showOneCategory": "Voir une catégorie",
       "btn.editBudgets": "Modifier les budgets", "btn.saveBudgets": "Enregistrer les budgets", "placeholder.noBudget": "Aucun budget",
       "placeholder.searchTransactions": "Rechercher des opérations…", "empty.noSearchResults": "Aucune opération ne correspond à votre recherche.",
       "card.savingsGoals": "Objectifs d'épargne", "card.permanentMovements": "Mouvements permanents",
@@ -1412,7 +1426,32 @@ import {
   }
 
   var trendCategory = null;
+  var trendViewMode = "single";
+  function trendMonths() {
+    var months = [];
+    for (var i = 5; i >= 0; i--) months.push(viewMonth - i);
+    return months;
+  }
+  function monthAbbrOf(mk) {
+    return new Date(2000, mk % 12, 1).toLocaleDateString(LOCALE_MAP[activeLanguage || "en"], { month: "short" });
+  }
   function renderTrend() {
+    var select = document.getElementById("trendCategorySelect");
+    var chart = document.getElementById("trendChart");
+    var grid = document.getElementById("trendGrid");
+    if (trendViewMode === "all") {
+      select.style.display = "none";
+      chart.style.display = "none";
+      grid.style.display = "grid";
+      renderTrendGrid();
+    } else {
+      select.style.display = "";
+      chart.style.display = "flex";
+      grid.style.display = "none";
+      renderTrendSingle();
+    }
+  }
+  function renderTrendSingle() {
     var select = document.getElementById("trendCategorySelect");
     var chart = document.getElementById("trendChart");
     var categories = state.categoryOrder;
@@ -1433,8 +1472,7 @@ import {
       return '<option value="' + escapeHtml(c) + '"' + (c === effectiveCat ? " selected" : "") + '>' + escapeHtml(categoryDisplayName(c)) + '</option>';
     }).join("");
 
-    var months = [];
-    for (var i = 5; i >= 0; i--) months.push(viewMonth - i);
+    var months = trendMonths();
     var totals = months.map(function (mk) {
       return state.entries.filter(function (en) { return en.type === "expense" && en.category === effectiveCat && monthKeyOf(en.date) === mk; })
         .reduce(function (s, en) { return s + en.amount; }, 0);
@@ -1443,11 +1481,47 @@ import {
     var color = categoryColor(effectiveCat);
     chart.innerHTML = months.map(function (mk, i) {
       var pct = totals[i] > 0 ? Math.max(4, Math.round((totals[i] / maxTotal) * 100)) : 0;
-      var abbr = new Date(2000, mk % 12 < 0 ? mk % 12 + 12 : mk % 12, 1).toLocaleDateString(LOCALE_MAP[activeLanguage || "en"], { month: "short" });
       var title = monthLabelOf(mk) + ": " + fmt.format(totals[i]);
       return '<div class="trend-col" title="' + escapeHtml(title) + '">' +
         '<span class="trend-bar" style="height:' + pct + '%; background:' + color + '"></span>' +
-        '<span class="m-label">' + abbr + '</span>' +
+        '<span class="m-label">' + monthAbbrOf(mk) + '</span>' +
+        '</div>';
+    }).join("");
+  }
+  function renderTrendGrid() {
+    var grid = document.getElementById("trendGrid");
+    var months = trendMonths();
+    var totalsByCategory = {};
+    months.forEach(function (mk) {
+      state.entries.filter(function (en) { return en.type === "expense" && monthKeyOf(en.date) === mk; }).forEach(function (en) {
+        if (!totalsByCategory[en.category]) totalsByCategory[en.category] = months.map(function () { return 0; });
+        totalsByCategory[en.category][months.indexOf(mk)] += en.amount;
+      });
+    });
+    var cats = Object.keys(totalsByCategory).sort(function (a, b) {
+      var sumA = totalsByCategory[a].reduce(function (s, v) { return s + v; }, 0);
+      var sumB = totalsByCategory[b].reduce(function (s, v) { return s + v; }, 0);
+      return sumB - sumA;
+    });
+
+    if (!cats.length) {
+      grid.innerHTML = '<p class="empty">' + t("empty.noExpensesMonth") + '</p>';
+      return;
+    }
+
+    grid.innerHTML = cats.map(function (c) {
+      var totals = totalsByCategory[c];
+      var maxTotal = Math.max.apply(null, totals.concat([0.01]));
+      var color = categoryColor(c);
+      var label = categoryDisplayName(c);
+      var bars = months.map(function (mk, i) {
+        var pct = totals[i] > 0 ? Math.max(4, Math.round((totals[i] / maxTotal) * 100)) : 0;
+        var title = monthLabelOf(mk) + ": " + fmt.format(totals[i]);
+        return '<span class="trend-mini-bar" style="height:' + pct + '%; background:' + color + '" title="' + escapeHtml(title) + '"></span>';
+      }).join("");
+      return '<div class="trend-tile">' +
+        '<div class="trend-tile-head"><span class="dot" style="background:' + color + '"></span><span class="trend-tile-name">' + escapeHtml(label) + '</span></div>' +
+        '<div class="trend-mini-chart">' + bars + '</div>' +
         '</div>';
     }).join("");
   }
@@ -1733,6 +1807,14 @@ import {
 
   document.getElementById("trendCategorySelect").addEventListener("change", function () {
     trendCategory = this.value;
+    renderTrend();
+  });
+
+  document.getElementById("toggleTrendViewBtn").addEventListener("click", function () {
+    trendViewMode = trendViewMode === "all" ? "single" : "all";
+    var key = trendViewMode === "all" ? "btn.showOneCategory" : "btn.showAllCategories";
+    this.setAttribute("data-i18n", key);
+    this.textContent = t(key);
     renderTrend();
   });
 
